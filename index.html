@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>School Test App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .hidden { display: none; }
+    .container { max-width: 600px; margin: auto; }
+    h2 { color: darkblue; }
+    button { margin-top: 10px; padding: 8px 15px; }
+    .question { margin-bottom: 15px; }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%; padding: 8px; margin: 5px 0;
+    }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+    th { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Login choice -->
+    <div id="roleSelect">
+      <h2>Login as:</h2>
+      <button onclick="showUserLogin()">User (Teacher/Student)</button>
+      <button onclick="showAdminLogin()">Admin</button>
+    </div>
+
+    <!-- User Login -->
+    <div id="userLogin" class="hidden">
+      <h2>User Login</h2>
+      <input type="text" id="userName" placeholder="Enter your Name" required>
+      <input type="number" id="userAge" placeholder="Enter your Age" required>
+      <button onclick="startTest()">Start Test</button>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="adminLogin" class="hidden">
+      <h2>Admin Login</h2>
+      <input type="password" id="adminPassword" placeholder="Enter Admin Password">
+      <button onclick="checkAdmin()">Login</button>
+    </div>
+
+    <!-- Test Section -->
+    <div id="testSection" class="hidden">
+      <h2>School Policy Test</h2>
+      <form id="testForm">
+        <div id="questions"></div>
+        <button type="button" onclick="submitTest()">Submit Test</button>
+      </form>
+    </div>
+
+    <!-- Result Section -->
+    <div id="resultSection" class="hidden">
+      <h2>Your Result</h2>
+      <p id="userResult"></p>
+      <button onclick="location.reload()">Logout</button>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden">
+      <h2>Admin Panel - All Results</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Age</th><th>Score</th></tr>
+        </thead>
+        <tbody id="resultsTable"></tbody>
+      </table>
+      <button onclick="location.reload()">Logout</button>
+    </div>
+
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "admin123"; // change this password
+    const questions = [
+      "School should have a strict no-bullying policy.",
+      "Students should wear proper uniforms.",
+      "Mobile phones should not be used in class.",
+      "Teachers should not give homework on weekends.",
+      "The canteen food should be healthier.",
+      "School hours should be reduced.",
+      "Students should participate in school cleaning.",
+      "Latecomers should be given punishment.",
+      "There should be more sports activities.",
+      "Exams should be reduced to one per term.",
+      "Classrooms should have air conditioning.",
+      "Students should have a say in school rules.",
+      "Teachers should be evaluated by students.",
+      "School should provide mental health support.",
+      "Field trips should be more frequent."
+    ];
+
+    let currentUser = null;
+    let results = [];
+
+    function showUserLogin() {
+      document.getElementById("roleSelect").classList.add("hidden");
+      document.getElementById("userLogin").classList.remove("hidden");
+    }
+
+    function showAdminLogin() {
+      document.getElementById("roleSelect").classList.add("hidden");
+      document.getElementById("adminLogin").classList.remove("hidden");
+    }
+
+    function startTest() {
+      const name = document.getElementById("userName").value.trim();
+      const age = document.getElementById("userAge").value.trim();
+      if (!name || !age) {
+        alert("Please enter both name and age.");
+        return;
+      }
+      currentUser = { name, age };
+      document.getElementById("userLogin").classList.add("hidden");
+      document.getElementById("testSection").classList.remove("hidden");
+
+      const qDiv = document.getElementById("questions");
+      qDiv.innerHTML = "";
+      questions.forEach((q, i) => {
+        qDiv.innerHTML += `
+          <div class="question">
+            <p>${i+1}. ${q}</p>
+            <label><input type="radio" name="q${i}" value="1"> Agree</label>
+            <label><input type="radio" name="q${i}" value="0"> Disagree</label>
+          </div>
+        `;
+      });
+    }
+
+    function submitTest() {
+      let score = 0;
+      for (let i = 0; i < questions.length; i++) {
+        const ans = document.querySelector(`input[name="q${i}"]:checked`);
+        if (ans && ans.value === "1") score++;
+      }
+      results.push({ ...currentUser, score });
+      document.getElementById("testSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+      document.getElementById("userResult").innerText = 
+        `${currentUser.name}, you scored ${score} out of ${questions.length}`;
+    }
+
+    function checkAdmin() {
+      const pass = document.getElementById("adminPassword").value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById("adminLogin").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        showResults();
+      } else {
+        alert("Wrong password!");
+      }
+    }
+
+    function showResults() {
+      const table = document.getElementById("resultsTable");
+      table.innerHTML = "";
+      results.forEach(r => {
+        table.innerHTML += `<tr><td>${r.name}</td><td>${r.age}</td><td>${r.score}</td></tr>`;
+      });
+    }
+  </script>
+</body>
+</html>
+
